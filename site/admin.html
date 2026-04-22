@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IV3 | ADMIN PANEL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff0055; --primary-glow: rgba(255, 0, 85, 0.5); --bg-color: #050508; --card-bg: rgba(20, 10, 15, 0.8); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-color); background-image: radial-gradient(circle at 50% 100%, #2e0b16 0%, transparent 50%); color: #fff; font-family: 'Rajdhani', sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        .admin-card { background: var(--card-bg); backdrop-filter: blur(10px); padding: 40px; border-radius: 20px; border: 1px solid rgba(255, 0, 85, 0.3); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-glow); text-align: center; width: 400px; }
+        h2 { font-family: 'Orbitron', sans-serif; font-size: 26px; margin-bottom: 10px; text-shadow: 0 0 10px var(--primary); }
+        p.subtitle { color: #aaa; margin-bottom: 30px; }
+        button.gen-btn { background: linear-gradient(45deg, var(--primary), #ff00aa); color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; cursor: pointer; font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        button.gen-btn:hover { box-shadow: 0 0 20px var(--primary-glow); transform: scale(1.02); }
+        #result { margin-top: 25px; font-family: 'Orbitron', sans-serif; font-size: 22px; color: #00ffcc; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 5px; border: 1px dashed #00ffcc; display: none; }
+        .back-link { display: inline-block; margin-top: 20px; color: #aaa; text-decoration: none; transition: 0.3s; }
+        .back-link:hover { color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="admin-card">
+        <h2>IV3 ADMIN PANEL</h2>
+        <p class="subtitle">ГЕНЕРАТОР ВІЧНИХ КЛЮЧІВ</p>
+        <button class="gen-btn" onclick="gen()">СТВОРИТИ КЛЮЧ (НАЗАВЖДИ)</button>
+        <div id="result"></div>
+        <a href="index.html" class="back-link">← Повернутися на головну</a>
+    </div>
+
+    <script>
+        async function gen() {
+            const pass = prompt("Введите пароль администратора (Enter admin password):");
+            if (!pass) return;
+
+            try {
+                const res = await fetch('/.netlify/functions/auth', {
+                    method: 'POST',
+                    body: JSON.stringify({ action: "generate_forever", password: pass })
+                });
+                
+                const resultDiv = document.getElementById('result');
+                if (res.ok) {
+                    const data = await res.json();
+                    resultDiv.style.display = "block";
+                    resultDiv.innerText = data.key;
+                } else {
+                    alert("Помилка! Невірний пароль / Error! Invalid password");
+                }
+            } catch (e) {
+                alert("Server error!");
+            }
+        }
+    </script>
+</body>
+</html>
